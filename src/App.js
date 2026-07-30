@@ -478,7 +478,7 @@ export default function App() {
                     .fixed-side-card { 
                         width: 92vw; 
                         padding: 14px; 
-                        margin-bottom: 45px; 
+                        margin-bottom: 75px; /* Card ko aur upar uthane ke liye margin badha diya hai */
                     }
                     .shared-title.slided { 
                         font-size: 1.1rem; 
