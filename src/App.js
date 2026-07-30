@@ -246,6 +246,122 @@ function RocketFireTrail() {
     )
 }
 
+function HudOverlay({ onClose }) {
+    const [activeTab, setActiveTab] = useState('matrix')
+    const [logText, setLogText] = useState('')
+    
+    const logs = `> INITIALIZING SYSTEM KERNEL v4.09...
+> TARGET USER: HARSHIT SINGH [IIT MADRAS]
+> ENCRYPTION: SHA-256 SECURE STREAM ACTIVE
+> LOADING CORE MODULES:
+   [✔] Python & SQL Engine .......... [ONLINE]
+   [✔] Pandas / NumPy Pipelines .... [STABLE]
+   [✔] Machine Learning Models ..... [OPTIMIZED]
+   [✔] Calisthenics & Fitness Node ... [PEAK CONDITION]
+   [✔] Pet Unit (Boa - Cat) ........ [ACTIVE & SLEEPING]
+> ALL DIAGNOSTIC CHECKS PASSED SUCCESSFULLY.`
+
+    useEffect(() => {
+        let i = 0
+        const interval = setInterval(() => {
+            setLogText(logs.substring(0, i))
+            i++
+            if (i > logs.length) clearInterval(interval)
+        }, 12)
+        return () => clearInterval(interval)
+    }, [])
+
+    return (
+        <div style={{
+            position: 'fixed', inset: 0, background: 'rgba(3, 7, 5, 0.95)',
+            backdropFilter: 'blur(10px)', zIndex: 10000, display: 'flex', flexDirection: 'column',
+            padding: window.innerWidth < 768 ? '20px 15px' : '40px', color: '#4ade80',
+            fontFamily: "'Courier New', Courier, monospace", boxSizing: 'border-box'
+        }}>
+            {/* HUD Header with proper spacing */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #4ade80', paddingBottom: '16px', marginTop: window.innerWidth < 768 ? '25px' : '10px', marginBottom: '20px' }}>
+                <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                    <h2 style={{ margin: 0, fontSize: window.innerWidth < 768 ? '0.95rem' : '1.4rem', letterSpacing: '2px', textShadow: '0 0 10px #4ade80' }}>
+                        ⚡ HUD COMMAND CENTER // v4.0
+                    </h2>
+                </div>
+                <button onClick={onClose} style={{
+                    background: 'rgba(74, 222, 128, 0.1)', border: '1px solid #4ade80', color: '#4ade80',
+                    padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontFamily: 'inherit',
+                    fontWeight: 'bold', textTransform: 'uppercase', fontSize: '0.8rem', boxShadow: '0 0 10px rgba(74,222,128,0.2)'
+                }}>
+                    [ EXIT HUD ]
+                </button>
+            </div>
+
+            {/* HUD Navigation Tabs */}
+            <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
+                {['matrix', 'stats', 'database'].map((tab) => (
+                    <button key={tab} onClick={() => setActiveTab(tab)} style={{
+                        background: activeTab === tab ? '#4ade80' : 'transparent',
+                        color: activeTab === tab ? '#030705' : '#4ade80',
+                        border: '1px solid #4ade80', padding: '6px 14px', borderRadius: '4px',
+                        cursor: 'pointer', fontFamily: 'inherit', fontWeight: 'bold', textTransform: 'uppercase', fontSize: '0.75rem',
+                        transition: 'all 0.2s ease'
+                    }}>
+                        // {tab.toUpperCase()}
+                    </button>
+                ))}
+            </div>
+
+            {/* HUD Content Area */}
+            <div style={{ flex: 1, border: '1px solid rgba(74, 222, 128, 0.4)', background: 'rgba(0, 0, 0, 0.6)', padding: '20px', borderRadius: '8px', overflowY: 'auto' }}>
+                {activeTab === 'matrix' && (
+                    <div style={{ whiteSpace: 'pre-line', fontSize: window.innerWidth < 768 ? '0.75rem' : '0.95rem', lineHeight: 1.6, textShadow: '0 0 6px rgba(74, 222, 128, 0.5)' }}>
+                        {logText}
+                        <span style={{ animation: 'blink 0.8s infinite', background: '#4ade80', color: '#4ade80' }}>_</span>
+                    </div>
+                )}
+
+                {activeTab === 'stats' && (
+                    <div style={{ display: 'grid', gridTemplateColumns: window.innerWidth < 768 ? '1fr' : 'repeat(2, 1fr)', gap: '20px' }}>
+                        {[
+                            { label: 'INSTITUTION', value: 'IIT Madras (BS Data Science)' },
+                            { label: 'PRIMARY STACK', value: 'Python, SQL, React, Three.js' },
+                            { label: 'FITNESS ROUTINE', value: '6-Day Push-Pull-Legs (Calisthenics)' },
+                            { label: 'HOBBIES', value: 'Guitar, Flute, Sketching, Rubik\'s Cube' },
+                            { label: 'PET COMPANION', value: 'Boa (Grey Male Cat)' },
+                            { label: 'TARGET GOAL', value: 'Professional Game Dev & ML Engineering' }
+                        ].map((stat, idx) => (
+                            <div key={idx} style={{ border: '1px dashed rgba(74, 222, 128, 0.4)', padding: '15px', borderRadius: '6px' }}>
+                                <div style={{ fontSize: '0.7rem', opacity: 0.7, marginBottom: '5px' }}>{stat.label}</div>
+                                <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: '#fff', textShadow: '0 0 8px rgba(255,255,255,0.4)' }}>{stat.value}</div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {activeTab === 'database' && (
+                    <div style={{ fontSize: '0.85rem', lineHeight: 1.8 }}>
+                        <p style={{ color: '#fff', margin: '0 0 10px 0' }}>// LIVE REPOSITORY ENDPOINTS:</p>
+                        <ul style={{ paddingLeft: '20px', margin: 0 }}>
+                            <li>GitHub: github.com/DASH009</li>
+                            <li>Contact Email: vipinharshit007@gmail.com</li>
+                            <li>Phone: +91 8755374290</li>
+                            <li>Deployment Status: 100% Operational on Vercel Edge Network</li>
+                        </ul>
+                    </div>
+                )}
+            </div>
+
+            {/* HUD Footer */}
+            <div style={{ borderTop: '1px solid rgba(74, 222, 128, 0.3)', paddingTop: '15px', marginTop: '15px', display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.8 }}>
+                <span>SECURE HOST: AGRA // ENCRYPTED NODE</span>
+                <span>STATUS: OVERRIDE READY</span>
+            </div>
+
+            <style>{`
+                @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+            `}</style>
+        </div>
+    )
+}
+
 export default function App() {
     const [scrollTarget, setScrollTarget] = useState(0)
     const [scrollProgress, setScrollProgress] = useState(0)
@@ -255,6 +371,7 @@ export default function App() {
     const [progress, setProgress] = useState(0)
     const [isLoaded, setIsLoaded] = useState(false)
     const [removeLoader, setRemoveLoader] = useState(false)
+    const [isHudMode, setIsHudMode] = useState(false)
 
     const [senderName, setSenderName] = useState('')
     const [senderEmail, setSenderEmail] = useState('')
@@ -416,6 +533,24 @@ export default function App() {
                     filter: blur(0px);
                 }
 
+                .hud-btn {
+                    background: rgba(234, 179, 8, 0.15);
+                    border: 1px solid #facc15;
+                    color: #facc15;
+                    padding: 6px 12px;
+                    border-radius: 8px;
+                    font-size: 0.75rem;
+                    font-weight: bold;
+                    cursor: pointer;
+                    text-transform: uppercase;
+                    transition: all 0.3s ease;
+                    pointer-events: auto;
+                }
+                .hud-btn:hover {
+                    background: #facc15;
+                    color: #0a0a0e;
+                }
+
                 .fixed-side-card {
                     background: rgba(15, 15, 22, 0.95);
                     backdrop-filter: blur(16px);
@@ -478,7 +613,7 @@ export default function App() {
                     .fixed-side-card { 
                         width: 92vw; 
                         padding: 14px; 
-                        margin-bottom: 100px; /* Card ko aur upar uthane ke liye margin badha diya hai */
+                        margin-bottom: 75px; 
                     }
                     .shared-title.slided { 
                         font-size: 1.1rem; 
@@ -531,15 +666,20 @@ export default function App() {
                     <header style={{ pointerEvents: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div style={{ width: window.innerWidth < 768 ? '90px' : '180px' }} />
 
-                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', pointerEvents: 'auto' }}>
-                            {SECTIONS.map((sec, idx) => (
-                                <div key={sec.id} onClick={() => setScrollTarget(idx / (SECTIONS.length - 1))} style={{
-                                    width: currentIndex === idx ? '20px' : '6px',
-                                    height: '6px', borderRadius: '3px',
-                                    background: currentIndex === idx ? '#facc15' : 'rgba(255,255,255,0.2)',
-                                    cursor: 'pointer', transition: 'all 0.4s ease'
-                                }} />
-                            ))}
+                        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', pointerEvents: 'auto' }}>
+                            <button onClick={() => setIsHudMode(true)} className="hud-btn">
+                                ⚡ HUD Mode
+                            </button>
+                            <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                                {SECTIONS.map((sec, idx) => (
+                                    <div key={sec.id} onClick={() => setScrollTarget(idx / (SECTIONS.length - 1))} style={{
+                                        width: currentIndex === idx ? '20px' : '6px',
+                                        height: '6px', borderRadius: '3px',
+                                        background: currentIndex === idx ? '#facc15' : 'rgba(255,255,255,0.2)',
+                                        cursor: 'pointer', transition: 'all 0.4s ease'
+                                    }} />
+                                ))}
+                            </div>
                         </div>
                     </header>
 
@@ -559,6 +699,8 @@ export default function App() {
                         <span>({currentIndex + 1} / {SECTIONS.length})</span>
                     </footer>
                 </div>
+
+                {isHudMode && <HudOverlay onClose={() => setIsHudMode(false)} />}
 
                 {selectedNode && (
                     <div className="node-modal-overlay" onClick={() => setSelectedNode(null)}>
