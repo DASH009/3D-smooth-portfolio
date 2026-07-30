@@ -417,11 +417,11 @@ export default function App() {
                 }
 
                 .fixed-side-card {
-                    background: rgba(15, 15, 22, 0.92);
+                    background: rgba(15, 15, 22, 0.95);
                     backdrop-filter: blur(16px);
                     border: 1px solid rgba(234, 179, 8, 0.35);
-                    padding: 20px;
-                    border-radius: 20px;
+                    padding: 18px;
+                    border-radius: 18px;
                     width: 360px;
                     max-width: 90vw;
                     color: white;
@@ -477,11 +477,11 @@ export default function App() {
                 @media (max-width: 768px) {
                     .fixed-side-card { 
                         width: 92vw; 
-                        padding: 16px; 
-                        margin-bottom: 10px;
+                        padding: 14px; 
+                        margin-bottom: 8px;
                     }
                     .shared-title.slided { 
-                        font-size: 1.2rem; 
+                        font-size: 1.1rem; 
                         top: 15px; 
                         left: 15px; 
                     }
@@ -509,14 +509,14 @@ export default function App() {
                 <Canvas 
                     dpr={[1, 1.5]} 
                     gl={{ antialias: false, powerPreference: "high-performance" }} 
-                    camera={{ position: window.innerWidth < 768 ? [0, 4, 18] : [15, 15, 15], fov: window.innerWidth < 768 ? 40 : 25 }} 
+                    camera={{ position: window.innerWidth < 768 ? [0, 0, 16] : [15, 15, 15], fov: window.innerWidth < 768 ? 42 : 25 }} 
                     style={{ width: '100vw', height: '100vh', display: 'block' }}
                 >
                     <color attach="background" args={['#0a0a0e']} />
                     <ambientLight intensity={1.2} />
                     <directionalLight position={[10, 20, 15]} intensity={2.0} />
                     
-                    <Sparkles count={window.innerWidth < 768 ? 50 : 120} scale={25} size={2.5} speed={0.4} color="#facc15" />
+                    <Sparkles count={window.innerWidth < 768 ? 200 : 350} scale={30} size={3.5} speed={0.5} color="#facc15" />
                     
                     <SceneManager scrollProgress={scrollProgress} onSelectNode={setSelectedNode} isModalOpen={!!selectedNode} activeSection={activeSection} />
                 </Canvas>
@@ -525,11 +525,11 @@ export default function App() {
                     position: 'absolute', top: 0, left: 0, width: '100vw', height: '100vh',
                     pointerEvents: 'none', display: 'flex', flexDirection: 'column',
                     justifyContent: window.innerWidth < 768 ? 'flex-end' : 'space-between', 
-                    padding: window.innerWidth < 768 ? '15px 15px 25px 15px' : '30px 40px', 
+                    padding: window.innerWidth < 768 ? '10px 12px 18px 12px' : '30px 40px', 
                     boxSizing: 'border-box', zIndex: 10
                 }}>
                     <header style={{ pointerEvents: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ width: window.innerWidth < 768 ? '100px' : '180px' }} />
+                        <div style={{ width: window.innerWidth < 768 ? '90px' : '180px' }} />
 
                         <div style={{ display: 'flex', gap: '6px', alignItems: 'center', pointerEvents: 'auto' }}>
                             {SECTIONS.map((sec, idx) => (
@@ -545,10 +545,10 @@ export default function App() {
 
                     <main style={{ pointerEvents: 'auto', maxWidth: '400px', width: window.innerWidth < 768 ? '100%' : 'auto' }}>
                         <div key={activeSection.id} className="fixed-side-card">
-                            <h2 className="heading-font" style={{ margin: '0 0 8px 0', fontSize: window.innerWidth < 768 ? '1.1rem' : '1.5rem', lineHeight: 1.2, textTransform: 'uppercase', color: '#facc15' }}>
+                            <h2 className="heading-font" style={{ margin: '0 0 6px 0', fontSize: window.innerWidth < 768 ? '1rem' : '1.5rem', lineHeight: 1.2, textTransform: 'uppercase', color: '#facc15' }}>
                                 {activeSection.title}
                             </h2>
-                            <p style={{ margin: 0, color: '#94a3b8', fontSize: window.innerWidth < 768 ? '0.8rem' : '0.9rem', lineHeight: 1.4, whiteSpace: 'pre-line' }}>
+                            <p style={{ margin: 0, color: '#94a3b8', fontSize: window.innerWidth < 768 ? '0.75rem' : '0.9rem', lineHeight: 1.3, whiteSpace: 'pre-line' }}>
                                 {activeSection.desc}
                             </p>
                         </div>
@@ -777,7 +777,7 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
         if (linesRef.current) {
             const posAttr = linesRef.current.geometry.attributes.position
             let index = 0
-            for (let [i, j] of lineIndices) {
+            for (let [i, j]of lineIndices) {
                 const p1 = currentPositions[i]
                 const p2 = currentPositions[j]
                 if (p1 && p2) {
@@ -789,10 +789,11 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
         }
     })
 
+    // FIX: Added sectionNodes definition back to resolve reference error
     const sectionNodes = activeSection?.nodes || []
 
     return (
-        <group position={window.innerWidth < 768 ? [0, 1.2, 0] : [0, 0, 0]}>
+        <group position={[0, 0, 0]}>
             <Instances key={stride} limit={positions.length} castShadow receiveShadow frames={Infinity} ref={ref}>
                 <roundedBoxGeometry args={[0.5, 0.5, 0.5, 8, 0.15]} />
                 <meshStandardMaterial 
