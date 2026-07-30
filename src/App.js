@@ -3,11 +3,94 @@
 import * as THREE from 'three'
 import { useRef, useMemo, useState, useEffect } from 'react'
 import { Canvas, extend, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, Sparkles } from '@react-three/drei'
+import { OrbitControls, Sparkles, MeshReflectorMaterial } from '@react-three/drei'
 import { RoundedBoxGeometry } from 'three-stdlib'
 import { easing } from 'maath'
 
 extend({ RoundedBoxGeometry })
+
+let audioCtx = null
+let soundEnabled = true
+
+function initAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)()
+    }
+}
+
+function playSound(type) {
+    if (!soundEnabled) return
+    try {
+        initAudio()
+        if (!audioCtx) return
+
+        const now = audioCtx.currentTime
+        const osc = audioCtx.createOscillator()
+        const gain = audioCtx.createGain()
+        osc.connect(gain)
+        gain.connect(audioCtx.destination)
+
+        if (type === 'click') {
+            osc.type = 'sine'
+            osc.frequency.setValueAtTime(900, now)
+            osc.frequency.exponentialRampToValueAtTime(300, now + 0.08)
+            gain.gain.setValueAtTime(0.15, now)
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08)
+            osc.start(now)
+            osc.stop(now + 0.08)
+        } else if (type === 'hover') {
+            osc.type = 'sine'
+            osc.frequency.setValueAtTime(580, now)
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.04)
+            gain.gain.setValueAtTime(0.08, now)
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04)
+            osc.start(now)
+            osc.stop(now + 0.04)
+        } else if (type === 'chaos') {
+            osc.type = 'sawtooth'
+            osc.frequency.setValueAtTime(140, now)
+            osc.frequency.exponentialRampToValueAtTime(20, now + 0.5)
+            gain.gain.setValueAtTime(0.35, now)
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5)
+            osc.start(now)
+            osc.stop(now + 0.5)
+        } else if (type === 'neural') {
+            osc.type = 'triangle'
+            osc.frequency.setValueAtTime(400, now)
+            osc.frequency.exponentialRampToValueAtTime(1200, now + 0.25)
+            gain.gain.setValueAtTime(0.2, now)
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25)
+            osc.start(now)
+            osc.stop(now + 0.25)
+        } else if (type === 'fix') {
+            osc.type = 'sine'
+            osc.frequency.setValueAtTime(300, now)
+            osc.frequency.exponentialRampToValueAtTime(1200, now + 0.3)
+            gain.gain.setValueAtTime(0.15, now)
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3)
+            osc.start(now)
+            osc.stop(now + 0.3)
+        } else if (type === 'impact') {
+            osc.type = 'triangle'
+            osc.frequency.setValueAtTime(180, now)
+            osc.frequency.exponentialRampToValueAtTime(40, now + 0.06)
+            gain.gain.setValueAtTime(0.08, now)
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06)
+            osc.start(now)
+            osc.stop(now + 0.06)
+        } else if (type === 'hud') {
+            osc.type = 'square'
+            osc.frequency.setValueAtTime(1200, now)
+            osc.frequency.setValueAtTime(1800, now + 0.04)
+            gain.gain.setValueAtTime(0.1, now)
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08)
+            osc.start(now)
+            osc.stop(now + 0.08)
+        }
+    } catch (e) {
+        // Fallback catch
+    }
+}
 
 const SECTIONS = [
     {
@@ -282,7 +365,7 @@ function HudOverlay({ onClose }) {
                 <h2 style={{ margin: 0, fontSize: window.innerWidth < 768 ? '0.95rem' : '1.4rem', letterSpacing: '2px', textShadow: '0 0 10px #4ade80' }}>
                     ⚡ HUD COMMAND CENTER // v4.0
                 </h2>
-                <button onClick={onClose} style={{
+                <button onClick={() => { playSound('click'); onClose(); }} style={{
                     background: 'rgba(74, 222, 128, 0.1)', border: '1px solid #4ade80', color: '#4ade80',
                     padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontFamily: 'inherit',
                     fontWeight: 'bold', textTransform: 'uppercase', fontSize: '0.8rem', boxShadow: '0 0 10px rgba(74,222,128,0.2)'
@@ -293,7 +376,7 @@ function HudOverlay({ onClose }) {
 
             <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
                 {['matrix', 'stats', 'database'].map((tab) => (
-                    <button key={tab} onClick={() => setActiveTab(tab)} style={{
+                    <button key={tab} onClick={() => { playSound('click'); setActiveTab(tab); }} style={{
                         background: activeTab === tab ? '#4ade80' : 'transparent',
                         color: activeTab === tab ? '#030705' : '#4ade80',
                         border: '1px solid #4ade80', padding: '6px 14px', borderRadius: '4px',
@@ -367,7 +450,10 @@ export default function App() {
     const [removeLoader, setRemoveLoader] = useState(false)
     const [isHudMode, setIsHudMode] = useState(false)
     const [isChaosMode, setIsChaosMode] = useState(false)
+    const [isNeuralMode, setIsNeuralMode] = useState(false)
     const [chaosKey, setChaosKey] = useState(0)
+    const [isMuted, setIsMuted] = useState(false)
+    const [isShaking, setIsShaking] = useState(false)
 
     const [senderName, setSenderName] = useState('')
     const [senderEmail, setSenderEmail] = useState('')
@@ -452,15 +538,32 @@ export default function App() {
 
     const handleToggleChaos = () => {
         if (!isChaosMode) {
-            setChaosKey(prev => prev + 1) // Fresh blast key trigger
+            playSound('chaos')
+            setChaosKey(prev => prev + 1)
+            setIsShaking(true)
+            setTimeout(() => setIsShaking(false), 350)
+        } else {
+            playSound('fix')
         }
         setIsChaosMode(!isChaosMode)
+    }
+
+    const handleToggleNeural = () => {
+        playSound('neural')
+        setIsNeuralMode(!isNeuralMode)
+    }
+
+    const handleToggleSound = () => {
+        soundEnabled = !soundEnabled
+        setIsMuted(!soundEnabled)
+        playSound('click')
     }
 
     const handleSendMessage = (e) => {
         e.preventDefault()
         if (!senderName || !senderEmail || !senderMessage) return
         
+        playSound('click')
         const mailtoLink = `mailto:vipinharshit007@gmail.com?subject=Message from ${encodeURIComponent(senderName)} (${encodeURIComponent(senderEmail)})&body=${encodeURIComponent(senderMessage)}`
         window.location.href = mailtoLink
         
@@ -475,7 +578,7 @@ export default function App() {
     }
 
     return (
-        <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0e', fontFamily: "'Questrial', 'Inter', sans-serif", margin: 0, padding: 0, boxSizing: 'border-box' }}>
+        <div className={isShaking ? 'screen-shake' : ''} style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0e', fontFamily: "'Questrial', 'Inter', sans-serif", margin: 0, padding: 0, boxSizing: 'border-box' }}>
             <RocketFireTrail />
 
             <style>{`
@@ -488,6 +591,19 @@ export default function App() {
                     padding: 0;
                     overflow: hidden;
                     background-color: #0a0a0e;
+                }
+
+                @keyframes shake {
+                    0% { transform: translate(0, 0) rotate(0deg); }
+                    20% { transform: translate(-12px, 8px) rotate(-1deg); }
+                    40% { transform: translate(12px, -10px) rotate(1.5deg); }
+                    60% { transform: translate(-8px, -6px) rotate(-0.5deg); }
+                    80% { transform: translate(10px, 6px) rotate(1deg); }
+                    100% { transform: translate(0, 0) rotate(0deg); }
+                }
+
+                .screen-shake {
+                    animation: shake 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
                 }
 
                 .project-title { font-family: 'Bitcount Grid Double', monospace, sans-serif; }
@@ -537,7 +653,7 @@ export default function App() {
                     filter: blur(0px);
                 }
 
-                .hud-btn {
+                .hud-btn, .sound-btn {
                     background: rgba(234, 179, 8, 0.15);
                     border: 1px solid #facc15;
                     color: #facc15;
@@ -550,8 +666,26 @@ export default function App() {
                     transition: all 0.3s ease;
                     pointer-events: auto;
                 }
-                .hud-btn:hover {
+                .hud-btn:hover, .sound-btn:hover {
                     background: #facc15;
+                    color: #0a0a0e;
+                }
+
+                .neural-btn {
+                    background: rgba(6, 182, 212, 0.2);
+                    border: 1px solid #06b6d4;
+                    color: #06b6d4;
+                    padding: 6px 12px;
+                    border-radius: 8px;
+                    font-size: 0.75rem;
+                    font-weight: bold;
+                    cursor: pointer;
+                    text-transform: uppercase;
+                    transition: all 0.3s ease;
+                    pointer-events: auto;
+                }
+                .neural-btn:hover {
+                    background: #06b6d4;
                     color: #0a0a0e;
                 }
 
@@ -658,7 +792,7 @@ export default function App() {
                 </div>
             )}
 
-            <h1 className={`shared-title ${isLoaded ? 'slided' : ''}`} onClick={() => setScrollTarget(0)}>
+            <h1 className={`shared-title ${isLoaded ? 'slided' : ''}`} onClick={() => { playSound('click'); setScrollTarget(0); }}>
                 PROJECT009
             </h1>
 
@@ -673,9 +807,9 @@ export default function App() {
                     <ambientLight intensity={1.2} />
                     <directionalLight position={[10, 20, 15]} intensity={2.0} />
                     
-                    <Sparkles count={window.innerWidth < 768 ? 200 : 350} scale={30} size={3.5} speed={0.5} color="#facc15" />
+                    <Sparkles count={window.innerWidth < 768 ? 200 : 350} scale={30} size={3.5} speed={0.5} color={isNeuralMode ? "#06b6d4" : "#facc15"} />
                     
-                    <SceneManager key={chaosKey} scrollProgress={scrollProgress} onSelectNode={setSelectedNode} isModalOpen={!!selectedNode} activeSection={activeSection} isChaosMode={isChaosMode} />
+                    <SceneManager key={chaosKey} scrollProgress={scrollProgress} onSelectNode={(node) => { playSound('click'); setSelectedNode(node); }} isModalOpen={!!selectedNode} activeSection={activeSection} isChaosMode={isChaosMode} isNeuralMode={isNeuralMode} />
                 </Canvas>
 
                 <div style={{
@@ -688,16 +822,22 @@ export default function App() {
                     <header style={{ pointerEvents: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div style={{ width: window.innerWidth < 768 ? '90px' : '180px' }} />
 
-                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', pointerEvents: 'auto', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', pointerEvents: 'auto', flexWrap: 'wrap' }}>
+                            <button onClick={handleToggleSound} className="sound-btn">
+                                {isMuted ? '🔇 Muted' : '🔊 SFX: ON'}
+                            </button>
+                            <button onClick={handleToggleNeural} className="neural-btn" style={{ background: isNeuralMode ? '#06b6d4' : 'rgba(6, 182, 212, 0.2)', color: isNeuralMode ? '#fff' : '#06b6d4' }}>
+                                {isNeuralMode ? '🌌 Neural: ON' : '🌐 Neural Link'}
+                            </button>
                             <button onClick={handleToggleChaos} className="chaos-btn" style={{ background: isChaosMode ? '#ef4444' : 'rgba(239, 68, 68, 0.15)', color: isChaosMode ? '#fff' : '#ef4444' }}>
                                 {isChaosMode ? '🔥 Chaos: ON' : '💥 Chaos Mode'}
                             </button>
-                            <button onClick={() => setIsHudMode(true)} className="hud-btn">
+                            <button onClick={() => { playSound('hud'); setIsHudMode(true); }} className="hud-btn">
                                 ⚡ HUD Mode
                             </button>
                             <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                                 {SECTIONS.map((sec, idx) => (
-                                    <div key={sec.id} onClick={() => { if(!isChaosMode) setScrollTarget(idx / (SECTIONS.length - 1)) }} style={{
+                                    <div key={sec.id} onClick={() => { if(!isChaosMode) { playSound('click'); setScrollTarget(idx / (SECTIONS.length - 1)); } }} style={{
                                         width: currentIndex === idx ? '20px' : '6px',
                                         height: '6px', borderRadius: '3px',
                                         background: currentIndex === idx ? '#facc15' : 'rgba(255,255,255,0.2)',
@@ -710,11 +850,11 @@ export default function App() {
 
                     <main style={{ pointerEvents: 'auto', maxWidth: '400px', width: window.innerWidth < 768 ? '100%' : 'auto' }}>
                         <div key={activeSection.id} className="fixed-side-card">
-                            <h2 className="heading-font" style={{ margin: '0 0 6px 0', fontSize: window.innerWidth < 768 ? '1rem' : '1.5rem', lineHeight: 1.2, textTransform: 'uppercase', color: '#facc15' }}>
-                                {isChaosMode ? '⚠️ GRAB & THROW CHAOS' : activeSection.title}
+                            <h2 className="heading-font" style={{ margin: '0 0 6px 0', fontSize: window.innerWidth < 768 ? '1rem' : '1.5rem', lineHeight: 1.2, textTransform: 'uppercase', color: isNeuralMode ? '#06b6d4' : '#facc15' }}>
+                                {isNeuralMode ? '🌐 NEURAL LINK ACTIVE' : isChaosMode ? '⚠️ GRAB & THROW CHAOS' : activeSection.title}
                             </h2>
                             <p style={{ margin: 0, color: '#94a3b8', fontSize: window.innerWidth < 768 ? '0.75rem' : '0.9rem', lineHeight: 1.3, whiteSpace: 'pre-line' }}>
-                                {isChaosMode ? 'Click and drag any cube to grab and throw it across the screen! Gravity and floor bounce are fully active.' : activeSection.desc}
+                                {isNeuralMode ? 'Neural constellation web engaged! Dynamic laser beams map proximity lattices across the node cluster in real-time.' : isChaosMode ? 'Click and drag any cube to grab and throw it across the screen! Gravity and floor bounce are fully active.' : activeSection.desc}
                             </p>
                         </div>
                     </main>
@@ -728,7 +868,7 @@ export default function App() {
                 {isHudMode && <HudOverlay onClose={() => setIsHudMode(false)} />}
 
                 {selectedNode && (
-                    <div className="node-modal-overlay" onClick={() => setSelectedNode(null)}>
+                    <div className="node-modal-overlay" onClick={() => { playSound('click'); setSelectedNode(null); }}>
                         <div className="node-modal-card" onClick={(e) => e.stopPropagation()}>
                             <h3 className="heading-font" style={{ margin: '0 0 12px 0', fontSize: '1.4rem', color: '#facc15', textTransform: 'uppercase' }}>
                                 {selectedNode.label.replace(' +', '')}
@@ -756,7 +896,7 @@ export default function App() {
                                         }}>
                                             {isSent ? 'Sending...' : 'Send Message 🚀'}
                                         </button>
-                                        <button type="button" onClick={() => setSelectedNode(null)} style={{
+                                        <button type="button" onClick={() => { playSound('click'); setSelectedNode(null); }} style={{
                                             background: 'transparent', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.2)',
                                             padding: '10px 15px', borderRadius: '8px', cursor: 'pointer', textTransform: 'uppercase', fontSize: '0.8rem'
                                         }}>
@@ -767,12 +907,12 @@ export default function App() {
                             ) : (
                                 <>
                                     {selectedNode.linkUrl && (
-                                        <a href={selectedNode.linkUrl} target="_blank" rel="noopener noreferrer" className="modal-external-link">
+                                        <a href={selectedNode.linkUrl} target="_blank" rel="noopener noreferrer" className="modal-external-link" onClick={() => playSound('click')}>
                                             🔗 {selectedNode.linkText || "Open Link"} ↗
                                         </a>
                                     )}
                                     <div style={{ marginTop: selectedNode.linkUrl ? '15px' : '20px' }}>
-                                        <button onClick={() => setSelectedNode(null)} style={{
+                                        <button onClick={() => { playSound('click'); setSelectedNode(null); }} style={{
                                             background: '#facc15', color: '#0a0a0e', border: 'none',
                                             padding: '10px 20px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer',
                                             textTransform: 'uppercase', letterSpacing: '1px', fontSize: '0.8rem',
@@ -794,7 +934,7 @@ export default function App() {
     )
 }
 
-function SceneManager({ scrollProgress, onSelectNode, isModalOpen, activeSection, isChaosMode }) {
+function SceneManager({ scrollProgress, onSelectNode, isModalOpen, activeSection, isChaosMode, isNeuralMode }) {
     const { camera, pointer } = useThree()
     
     useFrame((_, delta) => {
@@ -833,7 +973,7 @@ function SceneManager({ scrollProgress, onSelectNode, isModalOpen, activeSection
 
     return (
         <>
-            <NetworkCubes gap={0.12} stride={5} displacement={4.5} intensity={1} scrollProgress={scrollProgress} onSelectNode={onSelectNode} isModalOpen={isModalOpen} activeSection={activeSection} isChaosMode={isChaosMode} />
+            <NetworkCubes gap={0.12} stride={5} displacement={4.5} intensity={1} scrollProgress={scrollProgress} onSelectNode={onSelectNode} isModalOpen={isModalOpen} activeSection={activeSection} isChaosMode={isChaosMode} isNeuralMode={isNeuralMode} />
             <OrbitControls enableZoom={false} enablePan={false} rotateSpeed={0.4} />
         </>
     )
@@ -860,6 +1000,7 @@ function NodeSprite({ node, onSelectNode }) {
             }}
             onPointerOver={(e) => {
                 e.stopPropagation()
+                playSound('hover')
                 document.body.style.cursor = 'pointer'
             }}
             onPointerOut={(e) => {
@@ -871,7 +1012,7 @@ function NodeSprite({ node, onSelectNode }) {
     )
 }
 
-function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 1, scrollProgress, onSelectNode, isModalOpen, activeSection, isChaosMode }) {
+function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 1, scrollProgress, onSelectNode, isModalOpen, activeSection, isChaosMode, isNeuralMode }) {
     const cursor = new THREE.Vector3()
     const oPos = new THREE.Vector3()
     const vec = new THREE.Vector3()
@@ -913,7 +1054,7 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
                     (Math.random() - 0.5) * 8,
                     (Math.random() - 0.5) * 8
                 ),
-                lastPos: new THREE.Vector3(...pos)
+                hasBounced: false
             }
         })
     }, [positions])
@@ -943,7 +1084,6 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
         if (isChaosMode && groupRef.current) {
             cursor.set(pointer.x, pointer.y, 0.5).unproject(camera)
             dir.copy(cursor).sub(camera.position).normalize()
-            const planeZ = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
             const targetIntersection = new THREE.Vector3()
             const raycaster = new THREE.Raycaster()
             raycaster.setFromCamera(pointer, camera)
@@ -953,20 +1093,27 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
                 const phys = cubePhysics[i]
                 if (phys) {
                     if (grabbedIndex === i) {
-                        // Follow mouse when grabbed
                         raycaster.ray.at(12, targetIntersection)
                         phys.velocity.copy(targetIntersection.clone().sub(phys.currentPos).divideScalar(delta))
                         phys.currentPos.copy(targetIntersection)
+                        phys.hasBounced = false
                     } else {
-                        phys.velocity.y -= 35 * delta // Gravity
+                        phys.velocity.y -= 35 * delta
                         phys.currentPos.addScaledVector(phys.velocity, delta)
 
-                        // Floor collision bounce
                         if (phys.currentPos.y < -3.5) {
                             phys.currentPos.y = -3.5
+                            
+                            if (Math.abs(phys.velocity.y) > 3 && !phys.hasBounced) {
+                                playSound('impact')
+                                phys.hasBounced = true
+                            }
+
                             phys.velocity.y = -phys.velocity.y * 0.45
                             phys.velocity.x *= 0.82
                             phys.velocity.z *= 0.82
+                        } else if (phys.currentPos.y > -3.0) {
+                            phys.hasBounced = false
                         }
                     }
 
@@ -998,7 +1145,9 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
 
                 const isHovered = dist < displacement * 1.5
 
-                const targetColor = isHovered ? new THREE.Color("#ffd700") : new THREE.Color("#fffacd")
+                const targetColor = isHovered 
+                    ? (isNeuralMode ? new THREE.Color("#06b6d4") : new THREE.Color("#ffd700"))
+                    : (isNeuralMode ? new THREE.Color("#22d3ee") : new THREE.Color("#fffacd"))
                 child.material.color.lerp(targetColor, 0.1)
                 
                 dir.copy(oPos).sub(cursor).normalize()
@@ -1016,8 +1165,17 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
                 const p1 = currentPositions[i]
                 const p2 = currentPositions[j]
                 if (p1 && p2) {
-                    posAttr.setXYZ(index++, p1.x, p1.y, p1.z)
-                    posAttr.setXYZ(index++, p2.x, p2.y, p2.z)
+                    const midX = (p1.x + p2.x) / 2
+                    const midY = (p1.y + p2.y) / 2
+                    const distToCursor = Math.hypot(midX - cursor.x, midY - cursor.y)
+                    
+                    if (!isNeuralMode || distToCursor < 3.5) {
+                        posAttr.setXYZ(index++, p1.x, p1.y, p1.z)
+                        posAttr.setXYZ(index++, p2.x, p2.y, p2.z)
+                    } else {
+                        posAttr.setXYZ(index++, 0, 0, 0)
+                        posAttr.setXYZ(index++, 0, 0, 0)
+                    }
                 }
             }
             posAttr.needsUpdate = true
@@ -1028,6 +1186,24 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
 
     return (
         <group position={[0, 0, 0]}>
+            {/* Glossy Cyberpunk Tokyo Mirror Reflection Floor */}
+            <mesh position={[0, -4.0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <planeGeometry args={[60, 60]} />
+                <MeshReflectorMaterial
+                    blur={[300, 100]}
+                    resolution={512}
+                    mixBlur={1}
+                    mixStrength={50}
+                    roughness={0.6}
+                    depthScale={1.2}
+                    minDepthThreshold={0.4}
+                    maxDepthThreshold={1.4}
+                    color="#050508"
+                    metalness={0.8}
+                    mirror={0.7}
+                />
+            </mesh>
+
             <group 
                 ref={groupRef}
                 onPointerUp={() => setGrabbedIndex(null)}
@@ -1042,10 +1218,14 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
                         onPointerDown={(e) => {
                             if (!isChaosMode) return
                             e.stopPropagation()
+                            playSound('click')
                             setGrabbedIndex(n)
                         }}
                         onPointerOver={() => {
-                            if (isChaosMode) document.body.style.cursor = 'grab'
+                            if (isChaosMode) {
+                                playSound('hover')
+                                document.body.style.cursor = 'grab'
+                            }
                         }}
                         onPointerOut={() => {
                             if (isChaosMode) document.body.style.cursor = 'default'
@@ -1053,9 +1233,9 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
                     >
                         <roundedBoxGeometry args={[0.5, 0.5, 0.5, 8, 0.15]} />
                         <meshStandardMaterial 
-                            color="#fffacd" 
-                            emissive="#ffd700" 
-                            emissiveIntensity={0.3} 
+                            color={isNeuralMode ? "#22d3ee" : "#fffacd"} 
+                            emissive={isNeuralMode ? "#06b6d4" : "#ffd700"} 
+                            emissiveIntensity={isNeuralMode ? 0.6 : 0.3} 
                             roughness={0.4} 
                             metalness={0.2} 
                         />
@@ -1065,7 +1245,7 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
 
             {!isChaosMode && (
                 <lineSegments ref={linesRef} geometry={lineGeometry}>
-                    <lineBasicMaterial color="#facc15" transparent opacity={0.3} linewidth={1} />
+                    <lineBasicMaterial color={isNeuralMode ? "#06b6d4" : "#facc15"} transparent opacity={isNeuralMode ? 0.6 : 0.3} linewidth={isNeuralMode ? 2 : 1} />
                 </lineSegments>
             )}
 
