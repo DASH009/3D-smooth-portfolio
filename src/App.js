@@ -71,37 +71,37 @@ const SECTIONS = [
         title: 'CONTACTS',
         desc: '📧 vipinharshit007@gmail.com\n📞 +91 8755374290\n🌐 github.com/DASH009\n💼 Harshit Singh | LinkedIn',
         nodes: [
-            { 
-                label: "vipinharshit007@gmail.com +", 
-                pos: [-1.8, 1.2, 1.0], 
+            {
+                label: "vipinharshit007@gmail.com +",
+                pos: [-1.8, 1.2, 1.0],
                 detail: "Primary email address for professional inquiries, collaborations, and opportunities.",
                 linkText: "Send Email (vipinharshit007@gmail.com)",
                 linkUrl: "mailto:vipinharshit007@gmail.com"
             },
-            { 
-                label: "+91 8755374290 +", 
-                pos: [2.0, -0.8, -0.5], 
-                detail: "Direct telephone contact line available for prompt communication." 
+            {
+                label: "+91 8755374290 +",
+                pos: [2.0, -0.8, -0.5],
+                detail: "Direct telephone contact line available for prompt communication."
             },
-            { 
-                label: "GitHub / DASH009 +", 
-                pos: [0.0, 2.0, -1.5], 
+            {
+                label: "GitHub / DASH009 +",
+                pos: [0.0, 2.0, -1.5],
                 detail: "Official developer repository profile showcasing source code and project milestones.",
                 linkText: "Visit GitHub Profile (DASH009)",
                 linkUrl: "https://github.com/DASH009"
             },
-            { 
-                label: "Harshit Singh | LinkedIn +", 
-                pos: [-1.5, -1.8, 0.8], 
+            {
+                label: "Harshit Singh | LinkedIn +",
+                pos: [-1.5, -1.8, 0.8],
                 detail: "Professional networking profile connecting with industry peers and mentors.",
                 linkText: "Connect on LinkedIn",
                 linkUrl: "https://www.linkedin.com/in/harshit-singh-687422380/?skipRedirect=true"
             },
             { label: "LinkedIn Network +", pos: [1.8, 1.5, 0.5], detail: "Explore professional updates and recommendations." },
             { label: "Collaboration +", pos: [-2.2, 0.0, -1.2], detail: "Open to discussing innovative data science, web development, and tech projects." },
-            { 
-                label: "Direct Message +", 
-                pos: [1.2, -1.5, -1.0], 
+            {
+                label: "Direct Message +",
+                pos: [1.2, -1.5, -1.0],
                 detail: "Send a direct inquiry or message straight to Harshit's inbox.",
                 isForm: true
             }
@@ -117,7 +117,7 @@ function getCachedTextTexture(text) {
     const ctx = canvas.getContext('2d')
     const fontSize = 28
     ctx.font = `600 ${fontSize}px "Questrial", sans-serif`
-    
+
     const metrics = ctx.measureText(text)
     const textWidth = Math.ceil(metrics.width) + 40
     const textHeight = 58
@@ -231,8 +231,8 @@ function RocketFireTrail() {
     }, [])
 
     return (
-        <canvas 
-            ref={canvasRef} 
+        <canvas
+            ref={canvasRef}
             style={{
                 position: 'fixed',
                 inset: 0,
@@ -339,10 +339,10 @@ export default function App() {
     const handleSendMessage = (e) => {
         e.preventDefault()
         if (!senderName || !senderEmail || !senderMessage) return
-        
+
         const mailtoLink = `mailto:vipinharshit007@gmail.com?subject=Message from ${encodeURIComponent(senderName)} (${encodeURIComponent(senderEmail)})&body=${encodeURIComponent(senderMessage)}`
         window.location.href = mailtoLink
-        
+
         setIsSent(true)
         setTimeout(() => {
             setIsSent(false)
@@ -475,9 +475,17 @@ export default function App() {
                 @keyframes scaleUpSmooth { to { transform: scale(1) translateY(0); } }
 
                 @media (max-width: 768px) {
-                    .fixed-side-card { width: 88vw; padding: 20px; }
-                    .shared-title.slided { font-size: 1.4rem; top: 15px; left: 15px; }
-                }
+    .fixed-side-card { 
+        width: 88vw; 
+        padding: 18px; 
+        margin-bottom: 20px; /* Neeche se thoda upar shift ho jayega */
+    }
+    .shared-title.slided { 
+        font-size: 1.3rem; 
+        top: 15px; 
+        left: 15px; 
+    }
+}
             `}</style>
 
             {!removeLoader && (
@@ -498,18 +506,18 @@ export default function App() {
             </h1>
 
             <div className={`reveal-container ${isLoaded ? 'active' : ''}`} style={{ width: '100vw', height: '100vh', position: 'absolute', top: 0, left: 0, overflow: 'hidden' }}>
-                <Canvas 
-                    dpr={[1, 1.5]} 
-                    gl={{ antialias: false, powerPreference: "high-performance" }} 
-                    camera={{ position: [15, 15, 15], fov: window.innerWidth < 768 ? 35 : 25 }} 
+                <Canvas
+                    dpr={[1, 1.5]}
+                    gl={{ antialias: false, powerPreference: "high-performance" }}
+                    camera={{ position: [15, 15, 15], fov: window.innerWidth < 768 ? 35 : 25 }}
                     style={{ width: '100vw', height: '100vh', display: 'block' }}
                 >
                     <color attach="background" args={['#0a0a0e']} />
                     <ambientLight intensity={1.2} />
                     <directionalLight position={[10, 20, 15]} intensity={2.0} />
-                    
+
                     <Sparkles count={window.innerWidth < 768 ? 50 : 120} scale={25} size={2.5} speed={0.4} color="#facc15" />
-                    
+
                     <SceneManager scrollProgress={scrollProgress} onSelectNode={setSelectedNode} isModalOpen={!!selectedNode} activeSection={activeSection} />
                 </Canvas>
 
@@ -601,8 +609,8 @@ export default function App() {
                                             textTransform: 'uppercase', letterSpacing: '1px', fontSize: '0.8rem',
                                             transition: 'transform 0.2s ease, background 0.2s ease'
                                         }}
-                                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.03)'}
-                                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                                            onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.03)'}
+                                            onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
                                         >
                                             Close Detail
                                         </button>
@@ -619,7 +627,7 @@ export default function App() {
 
 function SceneManager({ scrollProgress, onSelectNode, isModalOpen, activeSection }) {
     const { camera, pointer } = useThree()
-    
+
     useFrame((_, delta) => {
         const p = scrollProgress * 4
 
@@ -667,9 +675,9 @@ function NodeSprite({ node, onSelectNode }) {
     })
 
     return (
-        <sprite 
+        <sprite
             ref={spriteRef}
-            position={node.pos} 
+            position={node.pos}
             scale={[aspect * 0.32, 0.32, 1]}
             onClick={(e) => {
                 e.stopPropagation()
@@ -702,9 +710,9 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
         for (let x = 0; x < stride; x++)
             for (let y = 0; y < stride; y++)
                 for (let z = 0; z < stride; z++) {
-                    const isCore = (x === 1 || x === 2 || x === 3) && 
-                                   (y === 1 || y === 2 || y === 3) && 
-                                   (z === 1 || z === 2 || z === 3)
+                    const isCore = (x === 1 || x === 2 || x === 3) &&
+                        (y === 1 || y === 2 || y === 3) &&
+                        (z === 1 || z === 2 || z === 3)
                     if (!isCore) {
                         temp.push([x + x * gap - center, y + y * gap - center, z + z * gap - center])
                     }
@@ -737,17 +745,17 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
         cursor.set(pointer.x, pointer.y, 0.5).unproject(camera)
         dir.copy(cursor).sub(camera.position).normalize()
         cursor.add(dir.multiplyScalar(camera.position.length()))
-        
+
         let count = 0
         const currentPositions = []
 
         if (ref.current) {
             for (let child of ref.current.children) {
                 oPos.set(...positions[count++])
-                
+
                 const dist = oPos.distanceTo(cursor)
                 const distInv = displacement - dist
-                
+
                 const systematicWave = Math.sin(scrollProgress * Math.PI * 4 + oPos.x * 0.5 + oPos.y * 0.5) * 0.3
                 const mov = 1 + systematicWave
 
@@ -756,10 +764,10 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
                 // --- SAFE COLOR LERP (No Material Property Crash) ---
                 const targetColor = isHovered ? new THREE.Color("#ffd700") : new THREE.Color("#fffacd")
                 child.color.lerp(targetColor, 0.1)
-                
+
                 dir.copy(oPos).sub(cursor).normalize()
                 const targetPos = dist > displacement ? oPos : vec.copy(oPos).add(dir.multiplyScalar(distInv * intensity + mov / 3))
-                
+
                 easing.damp3(child.position, targetPos, 0.2, delta)
                 currentPositions.push(child.position.clone())
             }
@@ -786,12 +794,12 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
         <group>
             <Instances key={stride} limit={positions.length} castShadow receiveShadow frames={Infinity} ref={ref}>
                 <roundedBoxGeometry args={[0.5, 0.5, 0.5, 8, 0.15]} />
-                <meshStandardMaterial 
-                    color="#fffacd" 
-                    emissive="#ffd700" 
-                    emissiveIntensity={0.2} 
-                    roughness={0.4} 
-                    metalness={0.2} 
+                <meshStandardMaterial
+                    color="#fffacd"
+                    emissive="#ffd700"
+                    emissiveIntensity={0.2}
+                    roughness={0.4}
+                    metalness={0.2}
                 />
                 {positions.map((pos, n) => (
                     <Instance key={n} position={pos} />
