@@ -4,7 +4,6 @@ import * as THREE from 'three'
 import { useRef, useMemo, useState, useEffect } from 'react'
 import { Canvas, extend, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, Instances, Instance, Sparkles } from '@react-three/drei'
-import { EffectComposer, N8AO, Bloom } from '@react-three/postprocessing'
 import { RoundedBoxGeometry } from 'three-stdlib'
 import { easing } from 'maath'
 
@@ -169,11 +168,13 @@ function RocketFireTrail() {
         let mouseX = width / 2
         let mouseY = height / 2
 
-        const handleMouseMove = (e) => {
-            mouseX = e.clientX
-            mouseY = e.clientY
+        const handleInput = (clientX, clientY) => {
+            mouseX = clientX
+            mouseY = clientY
 
-            for (let i = 0; i < 2; i++) {
+            const count = window.innerWidth < 768 ? 1 : 2
+
+            for (let i = 0; i < count; i++) {
                 particles.push({
                     x: mouseX,
                     y: mouseY,
@@ -185,7 +186,16 @@ function RocketFireTrail() {
                 })
             }
         }
+
+        const handleMouseMove = (e) => handleInput(e.clientX, e.clientY)
+        const handleTouchMove = (e) => {
+            if (e.touches.length > 0) {
+                handleInput(e.touches[0].clientX, e.touches[0].clientY)
+            }
+        }
+
         window.addEventListener('mousemove', handleMouseMove)
+        window.addEventListener('touchmove', handleTouchMove, { passive: true })
 
         const render = () => {
             ctx.clearRect(0, 0, width, height)
@@ -202,7 +212,7 @@ function RocketFireTrail() {
                     ctx.beginPath()
                     ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2)
                     ctx.fillStyle = `rgba(250, 204, 21, ${p.life * 0.8})`
-                    ctx.shadowBlur = 10
+                    ctx.shadowBlur = 12
                     ctx.shadowColor = '#f59e0b'
                     ctx.fill()
                 }
@@ -215,6 +225,7 @@ function RocketFireTrail() {
         return () => {
             window.removeEventListener('resize', handleResize)
             window.removeEventListener('mousemove', handleMouseMove)
+            window.removeEventListener('touchmove', handleTouchMove)
             cancelAnimationFrame(animationFrameId)
         }
     }, [])
@@ -289,8 +300,30 @@ export default function App() {
             })
         }
 
+        let touchStartY = 0
+        const handleTouchStart = (e) => {
+            if (e.touches.length > 0) touchStartY = e.touches[0].clientY
+        }
+        const handleTouchMove = (e) => {
+            if (e.touches.length > 0) {
+                const deltaY = touchStartY - e.touches[0].clientY
+                touchStartY = e.touches[0].clientY
+                setScrollTarget(prev => {
+                    let next = prev + deltaY * 0.002
+                    return Math.max(0, Math.min(1, next))
+                })
+            }
+        }
+
         window.addEventListener('wheel', handleWheel, { passive: false })
-        return () => window.removeEventListener('wheel', handleWheel)
+        window.addEventListener('touchstart', handleTouchStart, { passive: true })
+        window.addEventListener('touchmove', handleTouchMove, { passive: true })
+
+        return () => {
+            window.removeEventListener('wheel', handleWheel)
+            window.removeEventListener('touchstart', handleTouchStart)
+            window.removeEventListener('touchmove', handleTouchMove)
+        }
     }, [])
 
     const rawIndex = scrollProgress * (SECTIONS.length - 1)
@@ -365,9 +398,9 @@ export default function App() {
                 }
 
                 .shared-title.slided {
-                    top: 30px;
-                    left: 40px;
-                    transform: translate(0, 0) scale(1);
+                    top: 20px;
+                    left: 20px;
+                    transform: translate(0, 0) scale(0.85);
                 }
 
                 .reveal-container {
@@ -387,9 +420,10 @@ export default function App() {
                     background: rgba(15, 15, 22, 0.9);
                     backdrop-filter: blur(16px);
                     border: 1px solid rgba(234, 179, 8, 0.35);
-                    padding: 30px;
+                    padding: 24px;
                     border-radius: 20px;
-                    width: 380px;
+                    width: 360px;
+                    max-width: 90vw;
                     color: white;
                     box-shadow: 0 20px 40px rgba(0,0,0,0.7);
                     pointer-events: auto;
@@ -408,8 +442,8 @@ export default function App() {
                 .node-modal-card {
                     background: rgba(18, 18, 26, 0.95);
                     border: 1px solid #facc15;
-                    padding: 35px; border-radius: 20px;
-                    width: 420px; color: white;
+                    padding: 30px; border-radius: 20px;
+                    width: 400px; max-width: 90vw; color: white;
                     box-shadow: 0 25px 50px rgba(0,0,0,0.9);
                     transform: scale(0.92) translateY(15px);
                     animation: scaleUpSmooth 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -439,6 +473,11 @@ export default function App() {
 
                 @keyframes fadeInSmooth { to { opacity: 1; } }
                 @keyframes scaleUpSmooth { to { transform: scale(1) translateY(0); } }
+
+                @media (max-width: 768px) {
+                    .fixed-side-card { width: 88vw; padding: 20px; }
+                    .shared-title.slided { font-size: 1.4rem; top: 15px; left: 15px; }
+                }
             `}</style>
 
             {!removeLoader && (
@@ -462,31 +501,25 @@ export default function App() {
                 <Canvas 
                     dpr={[1, 1.5]} 
                     gl={{ antialias: false, powerPreference: "high-performance" }} 
-                    camera={{ position: [15, 15, 15], fov: 25 }} 
+                    camera={{ position: [15, 15, 15], fov: window.innerWidth < 768 ? 35 : 25 }} 
                     style={{ width: '100vw', height: '100vh', display: 'block' }}
                 >
                     <color attach="background" args={['#0a0a0e']} />
-                    <ambientLight intensity={0.8} />
-                    <directionalLight position={[10, 20, 15]} intensity={1.5} castShadow />
-                    <pointLight position={[-10, -10, -10]} intensity={0.5} />
+                    <ambientLight intensity={1.2} />
+                    <directionalLight position={[10, 20, 15]} intensity={2.0} />
                     
-                    <Sparkles count={100} scale={25} size={2.0} speed={0.4} color="#facc15" />
+                    <Sparkles count={window.innerWidth < 768 ? 50 : 120} scale={25} size={2.5} speed={0.4} color="#facc15" />
                     
                     <SceneManager scrollProgress={scrollProgress} onSelectNode={setSelectedNode} isModalOpen={!!selectedNode} activeSection={activeSection} />
-                    
-                    <EffectComposer>
-                        <N8AO aoRadius={1.5} intensity={2.0} color="#000000" />
-                        <Bloom mipmapBlur luminanceThreshold={0.85} levels={5} intensity={0.25} />
-                    </EffectComposer>
                 </Canvas>
 
                 <div style={{
                     position: 'absolute', top: 0, left: 0, width: '100vw', height: '100vh',
                     pointerEvents: 'none', display: 'flex', flexDirection: 'column',
-                    justifyContent: 'space-between', padding: '30px 40px', boxSizing: 'border-box', zIndex: 10
+                    justifyContent: 'space-between', padding: window.innerWidth < 768 ? '20px' : '30px 40px', boxSizing: 'border-box', zIndex: 10
                 }}>
                     <header style={{ pointerEvents: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ width: '180px' }} />
+                        <div style={{ width: window.innerWidth < 768 ? '100px' : '180px' }} />
 
                         <div style={{ display: 'flex', gap: '6px', alignItems: 'center', pointerEvents: 'auto' }}>
                             {SECTIONS.map((sec, idx) => (
@@ -502,18 +535,18 @@ export default function App() {
 
                     <main style={{ pointerEvents: 'auto', maxWidth: '400px' }}>
                         <div key={activeSection.id} className="fixed-side-card">
-                            <h2 className="heading-font" style={{ margin: '0 0 12px 0', fontSize: '1.5rem', lineHeight: 1.2, textTransform: 'uppercase', color: '#facc15' }}>
+                            <h2 className="heading-font" style={{ margin: '0 0 10px 0', fontSize: window.innerWidth < 768 ? '1.2rem' : '1.5rem', lineHeight: 1.2, textTransform: 'uppercase', color: '#facc15' }}>
                                 {activeSection.title}
                             </h2>
-                            <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
+                            <p style={{ margin: 0, color: '#94a3b8', fontSize: window.innerWidth < 768 ? '0.85rem' : '0.9rem', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
                                 {activeSection.desc}
                             </p>
                         </div>
                     </main>
 
                     <footer style={{ pointerEvents: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: '#64748b' }}>
-                        <span>© 2026 Harshit Singh. All rights reserved.</span>
-                        <span>Scroll to navigate ({currentIndex + 1} / {SECTIONS.length})</span>
+                        <span>© 2026 Harshit Singh.</span>
+                        <span>({currentIndex + 1} / {SECTIONS.length})</span>
                     </footer>
                 </div>
 
@@ -718,10 +751,11 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
                 const systematicWave = Math.sin(scrollProgress * Math.PI * 4 + oPos.x * 0.5 + oPos.y * 0.5) * 0.3
                 const mov = 1 + systematicWave
 
-                const isHovered = dist < displacement * 1.1
-                const targetColor = isHovered ? [4.0, 3.2, 0.2] : [0.65, 0.68, 0.75]
-                
-                easing.dampC(child.color, targetColor, 0.1, delta)
+                const isHovered = dist < displacement * 1.5
+
+                // --- SAFE COLOR LERP (No Material Property Crash) ---
+                const targetColor = isHovered ? new THREE.Color("#ffd700") : new THREE.Color("#fffacd")
+                child.color.lerp(targetColor, 0.1)
                 
                 dir.copy(oPos).sub(cursor).normalize()
                 const targetPos = dist > displacement ? oPos : vec.copy(oPos).add(dir.multiplyScalar(distInv * intensity + mov / 3))
@@ -752,14 +786,20 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
         <group>
             <Instances key={stride} limit={positions.length} castShadow receiveShadow frames={Infinity} ref={ref}>
                 <roundedBoxGeometry args={[0.5, 0.5, 0.5, 8, 0.15]} />
-                <meshStandardMaterial roughness={0.8} metalness={0.0} />
+                <meshStandardMaterial 
+                    color="#fffacd" 
+                    emissive="#ffd700" 
+                    emissiveIntensity={0.2} 
+                    roughness={0.4} 
+                    metalness={0.2} 
+                />
                 {positions.map((pos, n) => (
                     <Instance key={n} position={pos} />
                 ))}
             </Instances>
 
             <lineSegments ref={linesRef} geometry={lineGeometry}>
-                <lineBasicMaterial color="#facc15" transparent opacity={0.22} linewidth={1} />
+                <lineBasicMaterial color="#facc15" transparent opacity={0.3} linewidth={1} />
             </lineSegments>
 
             {!isModalOpen && sectionNodes.map((node, i) => (
