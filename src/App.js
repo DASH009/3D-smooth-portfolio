@@ -478,7 +478,7 @@ export default function App() {
                     .fixed-side-card { 
                         width: 92vw; 
                         padding: 14px; 
-                        margin-bottom: 8px;
+                        margin-bottom: 25px; 
                     }
                     .shared-title.slided { 
                         font-size: 1.1rem; 
@@ -509,7 +509,7 @@ export default function App() {
                 <Canvas 
                     dpr={[1, 1.5]} 
                     gl={{ antialias: false, powerPreference: "high-performance" }} 
-                    camera={{ position: window.innerWidth < 768 ? [0, 0, 22] : [15, 15, 15], fov: window.innerWidth < 768 ? 45 : 25 }} 
+                    camera={{ position: window.innerWidth < 768 ? [0, 0, 18] : [15, 15, 15], fov: window.innerWidth < 768 ? 40 : 25 }} 
                     style={{ width: '100vw', height: '100vh', display: 'block' }}
                 >
                     <color attach="background" args={['#0a0a0e']} />
@@ -777,7 +777,7 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
         if (linesRef.current) {
             const posAttr = linesRef.current.geometry.attributes.position
             let index = 0
-            for (let [i, j]of lineIndices) {
+            for (let [i, j] of lineIndices) {
                 const p1 = currentPositions[i]
                 const p2 = currentPositions[j]
                 if (p1 && p2) {
@@ -789,7 +789,6 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
         }
     })
 
-    // FIX: Added sectionNodes definition back to resolve reference error
     const sectionNodes = activeSection?.nodes || []
 
     return (
