@@ -509,7 +509,7 @@ export default function App() {
                 <Canvas 
                     dpr={[1, 1.5]} 
                     gl={{ antialias: false, powerPreference: "high-performance" }} 
-                    camera={{ position: window.innerWidth < 768 ? [0, 0, 16] : [15, 15, 15], fov: window.innerWidth < 768 ? 42 : 25 }} 
+                    camera={{ position: window.innerWidth < 768 ? [0, 0, 22] : [15, 15, 15], fov: window.innerWidth < 768 ? 45 : 25 }} 
                     style={{ width: '100vw', height: '100vh', display: 'block' }}
                 >
                     <color attach="background" args={['#0a0a0e']} />
