@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { useRef, useMemo, useState, useEffect } from 'react'
 import { Canvas, extend, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, Instances, Instance, Sparkles } from '@react-three/drei'
+import { OrbitControls, Sparkles } from '@react-three/drei'
 import { RoundedBoxGeometry } from 'three-stdlib'
 import { easing } from 'maath'
 
@@ -278,13 +278,10 @@ function HudOverlay({ onClose }) {
             padding: window.innerWidth < 768 ? '20px 15px' : '40px', color: '#4ade80',
             fontFamily: "'Courier New', Courier, monospace", boxSizing: 'border-box'
         }}>
-            {/* HUD Header with proper spacing */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #4ade80', paddingBottom: '16px', marginTop: window.innerWidth < 768 ? '25px' : '10px', marginBottom: '20px' }}>
-                <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
-                    <h2 style={{ margin: 0, fontSize: window.innerWidth < 768 ? '0.95rem' : '1.4rem', letterSpacing: '2px', textShadow: '0 0 10px #4ade80' }}>
-                        ⚡ HUD COMMAND CENTER // v4.0
-                    </h2>
-                </div>
+                <h2 style={{ margin: 0, fontSize: window.innerWidth < 768 ? '0.95rem' : '1.4rem', letterSpacing: '2px', textShadow: '0 0 10px #4ade80' }}>
+                    ⚡ HUD COMMAND CENTER // v4.0
+                </h2>
                 <button onClick={onClose} style={{
                     background: 'rgba(74, 222, 128, 0.1)', border: '1px solid #4ade80', color: '#4ade80',
                     padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontFamily: 'inherit',
@@ -294,7 +291,6 @@ function HudOverlay({ onClose }) {
                 </button>
             </div>
 
-            {/* HUD Navigation Tabs */}
             <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
                 {['matrix', 'stats', 'database'].map((tab) => (
                     <button key={tab} onClick={() => setActiveTab(tab)} style={{
@@ -309,7 +305,6 @@ function HudOverlay({ onClose }) {
                 ))}
             </div>
 
-            {/* HUD Content Area */}
             <div style={{ flex: 1, border: '1px solid rgba(74, 222, 128, 0.4)', background: 'rgba(0, 0, 0, 0.6)', padding: '20px', borderRadius: '8px', overflowY: 'auto' }}>
                 {activeTab === 'matrix' && (
                     <div style={{ whiteSpace: 'pre-line', fontSize: window.innerWidth < 768 ? '0.75rem' : '0.95rem', lineHeight: 1.6, textShadow: '0 0 6px rgba(74, 222, 128, 0.5)' }}>
@@ -325,7 +320,7 @@ function HudOverlay({ onClose }) {
                             { label: 'PRIMARY STACK', value: 'Python, SQL, React, Three.js' },
                             { label: 'FITNESS ROUTINE', value: '6-Day Push-Pull-Legs (Calisthenics)' },
                             { label: 'HOBBIES', value: 'Guitar, Flute, Sketching, Rubik\'s Cube' },
-                            { label: 'PET COMPANION', value: 'Boa (Grey Male Cat)' },
+                            { label: 'PET COMPANION', value: 'Boa (Grey Female Cat)' },
                             { label: 'TARGET GOAL', value: 'Professional Game Dev & ML Engineering' }
                         ].map((stat, idx) => (
                             <div key={idx} style={{ border: '1px dashed rgba(74, 222, 128, 0.4)', padding: '15px', borderRadius: '6px' }}>
@@ -349,7 +344,6 @@ function HudOverlay({ onClose }) {
                 )}
             </div>
 
-            {/* HUD Footer */}
             <div style={{ borderTop: '1px solid rgba(74, 222, 128, 0.3)', paddingTop: '15px', marginTop: '15px', display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.8 }}>
                 <span>SECURE HOST: AGRA // ENCRYPTED NODE</span>
                 <span>STATUS: OVERRIDE READY</span>
@@ -372,6 +366,8 @@ export default function App() {
     const [isLoaded, setIsLoaded] = useState(false)
     const [removeLoader, setRemoveLoader] = useState(false)
     const [isHudMode, setIsHudMode] = useState(false)
+    const [isChaosMode, setIsChaosMode] = useState(false)
+    const [chaosKey, setChaosKey] = useState(0)
 
     const [senderName, setSenderName] = useState('')
     const [senderEmail, setSenderEmail] = useState('')
@@ -397,6 +393,7 @@ export default function App() {
     useEffect(() => {
         let animationFrameId
         const updateScroll = () => {
+            if (isChaosMode) return
             setScrollProgress(prev => {
                 const diff = scrollTarget - prev
                 if (Math.abs(diff) < 0.0001) return scrollTarget
@@ -406,10 +403,11 @@ export default function App() {
         }
         animationFrameId = requestAnimationFrame(updateScroll)
         return () => cancelAnimationFrame(animationFrameId)
-    }, [scrollTarget])
+    }, [scrollTarget, isChaosMode])
 
     useEffect(() => {
         const handleWheel = (e) => {
+            if (isChaosMode) return
             e.preventDefault()
             setScrollTarget(prev => {
                 let next = prev + e.deltaY * 0.0008
@@ -422,14 +420,13 @@ export default function App() {
             if (e.touches.length > 0) touchStartY = e.touches[0].clientY
         }
         const handleTouchMove = (e) => {
-            if (e.touches.length > 0) {
-                const deltaY = touchStartY - e.touches[0].clientY
-                touchStartY = e.touches[0].clientY
-                setScrollTarget(prev => {
-                    let next = prev + deltaY * 0.002
-                    return Math.max(0, Math.min(1, next))
-                })
-            }
+            if (isChaosMode || e.touches.length === 0) return
+            const deltaY = touchStartY - e.touches[0].clientY
+            touchStartY = e.touches[0].clientY
+            setScrollTarget(prev => {
+                let next = prev + deltaY * 0.002
+                return Math.max(0, Math.min(1, next))
+            })
         }
 
         window.addEventListener('wheel', handleWheel, { passive: false })
@@ -441,7 +438,7 @@ export default function App() {
             window.removeEventListener('touchstart', handleTouchStart)
             window.removeEventListener('touchmove', handleTouchMove)
         }
-    }, [])
+    }, [isChaosMode])
 
     const rawIndex = scrollProgress * (SECTIONS.length - 1)
     const currentIndex = Math.min(Math.max(0, Math.floor(rawIndex + 0.5)), SECTIONS.length - 1)
@@ -452,6 +449,13 @@ export default function App() {
             setPrevIndex(currentIndex)
         }
     }, [currentIndex])
+
+    const handleToggleChaos = () => {
+        if (!isChaosMode) {
+            setChaosKey(prev => prev + 1) // Fresh blast key trigger
+        }
+        setIsChaosMode(!isChaosMode)
+    }
 
     const handleSendMessage = (e) => {
         e.preventDefault()
@@ -548,6 +552,24 @@ export default function App() {
                 }
                 .hud-btn:hover {
                     background: #facc15;
+                    color: #0a0a0e;
+                }
+
+                .chaos-btn {
+                    background: rgba(239, 68, 68, 0.2);
+                    border: 1px solid #ef4444;
+                    color: #ef4444;
+                    padding: 6px 12px;
+                    border-radius: 8px;
+                    font-size: 0.75rem;
+                    font-weight: bold;
+                    cursor: pointer;
+                    text-transform: uppercase;
+                    transition: all 0.3s ease;
+                    pointer-events: auto;
+                }
+                .chaos-btn:hover {
+                    background: #ef4444;
                     color: #0a0a0e;
                 }
 
@@ -653,7 +675,7 @@ export default function App() {
                     
                     <Sparkles count={window.innerWidth < 768 ? 200 : 350} scale={30} size={3.5} speed={0.5} color="#facc15" />
                     
-                    <SceneManager scrollProgress={scrollProgress} onSelectNode={setSelectedNode} isModalOpen={!!selectedNode} activeSection={activeSection} />
+                    <SceneManager key={chaosKey} scrollProgress={scrollProgress} onSelectNode={setSelectedNode} isModalOpen={!!selectedNode} activeSection={activeSection} isChaosMode={isChaosMode} />
                 </Canvas>
 
                 <div style={{
@@ -666,17 +688,20 @@ export default function App() {
                     <header style={{ pointerEvents: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div style={{ width: window.innerWidth < 768 ? '90px' : '180px' }} />
 
-                        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', pointerEvents: 'auto' }}>
+                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', pointerEvents: 'auto', flexWrap: 'wrap' }}>
+                            <button onClick={handleToggleChaos} className="chaos-btn" style={{ background: isChaosMode ? '#ef4444' : 'rgba(239, 68, 68, 0.15)', color: isChaosMode ? '#fff' : '#ef4444' }}>
+                                {isChaosMode ? '🔥 Chaos: ON' : '💥 Chaos Mode'}
+                            </button>
                             <button onClick={() => setIsHudMode(true)} className="hud-btn">
                                 ⚡ HUD Mode
                             </button>
                             <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                                 {SECTIONS.map((sec, idx) => (
-                                    <div key={sec.id} onClick={() => setScrollTarget(idx / (SECTIONS.length - 1))} style={{
+                                    <div key={sec.id} onClick={() => { if(!isChaosMode) setScrollTarget(idx / (SECTIONS.length - 1)) }} style={{
                                         width: currentIndex === idx ? '20px' : '6px',
                                         height: '6px', borderRadius: '3px',
                                         background: currentIndex === idx ? '#facc15' : 'rgba(255,255,255,0.2)',
-                                        cursor: 'pointer', transition: 'all 0.4s ease'
+                                        cursor: isChaosMode ? 'not-allowed' : 'pointer', transition: 'all 0.4s ease', opacity: isChaosMode ? 0.4 : 1
                                     }} />
                                 ))}
                             </div>
@@ -686,10 +711,10 @@ export default function App() {
                     <main style={{ pointerEvents: 'auto', maxWidth: '400px', width: window.innerWidth < 768 ? '100%' : 'auto' }}>
                         <div key={activeSection.id} className="fixed-side-card">
                             <h2 className="heading-font" style={{ margin: '0 0 6px 0', fontSize: window.innerWidth < 768 ? '1rem' : '1.5rem', lineHeight: 1.2, textTransform: 'uppercase', color: '#facc15' }}>
-                                {activeSection.title}
+                                {isChaosMode ? '⚠️ GRAB & THROW CHAOS' : activeSection.title}
                             </h2>
                             <p style={{ margin: 0, color: '#94a3b8', fontSize: window.innerWidth < 768 ? '0.75rem' : '0.9rem', lineHeight: 1.3, whiteSpace: 'pre-line' }}>
-                                {activeSection.desc}
+                                {isChaosMode ? 'Click and drag any cube to grab and throw it across the screen! Gravity and floor bounce are fully active.' : activeSection.desc}
                             </p>
                         </div>
                     </main>
@@ -769,10 +794,16 @@ export default function App() {
     )
 }
 
-function SceneManager({ scrollProgress, onSelectNode, isModalOpen, activeSection }) {
+function SceneManager({ scrollProgress, onSelectNode, isModalOpen, activeSection, isChaosMode }) {
     const { camera, pointer } = useThree()
     
     useFrame((_, delta) => {
+        if (isChaosMode) {
+            camera.position.lerp(new THREE.Vector3(0, 4, 18), delta * 2)
+            camera.lookAt(0, 0, 0)
+            return
+        }
+
         const p = scrollProgress * 4
 
         const pos1 = new THREE.Vector3(15, 15, 15)
@@ -802,7 +833,7 @@ function SceneManager({ scrollProgress, onSelectNode, isModalOpen, activeSection
 
     return (
         <>
-            <NetworkCubes gap={0.12} stride={5} displacement={4.5} intensity={1} scrollProgress={scrollProgress} onSelectNode={onSelectNode} isModalOpen={isModalOpen} activeSection={activeSection} />
+            <NetworkCubes gap={0.12} stride={5} displacement={4.5} intensity={1} scrollProgress={scrollProgress} onSelectNode={onSelectNode} isModalOpen={isModalOpen} activeSection={activeSection} isChaosMode={isChaosMode} />
             <OrbitControls enableZoom={false} enablePan={false} rotateSpeed={0.4} />
         </>
     )
@@ -840,13 +871,15 @@ function NodeSprite({ node, onSelectNode }) {
     )
 }
 
-function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 1, scrollProgress, onSelectNode, isModalOpen, activeSection }) {
+function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 1, scrollProgress, onSelectNode, isModalOpen, activeSection, isChaosMode }) {
     const cursor = new THREE.Vector3()
     const oPos = new THREE.Vector3()
     const vec = new THREE.Vector3()
     const dir = new THREE.Vector3()
-    const ref = useRef()
+    const groupRef = useRef()
     const linesRef = useRef()
+
+    const [grabbedIndex, setGrabbedIndex] = useState(null)
 
     const positions = useMemo(() => {
         const temp = []
@@ -863,6 +896,27 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
                 }
         return temp
     }, [stride, gap])
+
+    const cubePhysics = useMemo(() => {
+        return positions.map((pos) => {
+            const angle = Math.random() * Math.PI * 2
+            const speed = 7 + Math.random() * 10
+            return {
+                currentPos: new THREE.Vector3(...pos),
+                velocity: new THREE.Vector3(
+                    Math.cos(angle) * speed,
+                    5 + Math.random() * 12,
+                    Math.sin(angle) * speed
+                ),
+                rotationSpeed: new THREE.Vector3(
+                    (Math.random() - 0.5) * 8,
+                    (Math.random() - 0.5) * 8,
+                    (Math.random() - 0.5) * 8
+                ),
+                lastPos: new THREE.Vector3(...pos)
+            }
+        })
+    }, [positions])
 
     const lineIndices = useMemo(() => {
         const pairs = []
@@ -886,6 +940,45 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
     }, [lineIndices])
 
     useFrame(({ pointer, camera }, delta) => {
+        if (isChaosMode && groupRef.current) {
+            cursor.set(pointer.x, pointer.y, 0.5).unproject(camera)
+            dir.copy(cursor).sub(camera.position).normalize()
+            const planeZ = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
+            const targetIntersection = new THREE.Vector3()
+            const raycaster = new THREE.Raycaster()
+            raycaster.setFromCamera(pointer, camera)
+
+            let i = 0
+            for (let child of groupRef.current.children) {
+                const phys = cubePhysics[i]
+                if (phys) {
+                    if (grabbedIndex === i) {
+                        // Follow mouse when grabbed
+                        raycaster.ray.at(12, targetIntersection)
+                        phys.velocity.copy(targetIntersection.clone().sub(phys.currentPos).divideScalar(delta))
+                        phys.currentPos.copy(targetIntersection)
+                    } else {
+                        phys.velocity.y -= 35 * delta // Gravity
+                        phys.currentPos.addScaledVector(phys.velocity, delta)
+
+                        // Floor collision bounce
+                        if (phys.currentPos.y < -3.5) {
+                            phys.currentPos.y = -3.5
+                            phys.velocity.y = -phys.velocity.y * 0.45
+                            phys.velocity.x *= 0.82
+                            phys.velocity.z *= 0.82
+                        }
+                    }
+
+                    child.position.copy(phys.currentPos)
+                    child.rotation.x += phys.rotationSpeed.x * delta
+                    child.rotation.y += phys.rotationSpeed.y * delta
+                }
+                i++
+            }
+            return
+        }
+
         cursor.set(pointer.x, pointer.y, 0.5).unproject(camera)
         dir.copy(cursor).sub(camera.position).normalize()
         cursor.add(dir.multiplyScalar(camera.position.length()))
@@ -893,8 +986,8 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
         let count = 0
         const currentPositions = []
 
-        if (ref.current) {
-            for (let child of ref.current.children) {
+        if (groupRef.current) {
+            for (let child of groupRef.current.children) {
                 oPos.set(...positions[count++])
                 
                 const dist = oPos.distanceTo(cursor)
@@ -906,7 +999,7 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
                 const isHovered = dist < displacement * 1.5
 
                 const targetColor = isHovered ? new THREE.Color("#ffd700") : new THREE.Color("#fffacd")
-                child.color.lerp(targetColor, 0.1)
+                child.material.color.lerp(targetColor, 0.1)
                 
                 dir.copy(oPos).sub(cursor).normalize()
                 const targetPos = dist > displacement ? oPos : vec.copy(oPos).add(dir.multiplyScalar(distInv * intensity + mov / 3))
@@ -916,7 +1009,7 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
             }
         }
 
-        if (linesRef.current) {
+        if (linesRef.current && !isChaosMode) {
             const posAttr = linesRef.current.geometry.attributes.position
             let index = 0
             for (let [i, j] of lineIndices) {
@@ -935,25 +1028,48 @@ function NetworkCubes({ gap = 0.12, stride = 5, displacement = 4.5, intensity = 
 
     return (
         <group position={[0, 0, 0]}>
-            <Instances key={stride} limit={positions.length} castShadow receiveShadow frames={Infinity} ref={ref}>
-                <roundedBoxGeometry args={[0.5, 0.5, 0.5, 8, 0.15]} />
-                <meshStandardMaterial 
-                    color="#fffacd" 
-                    emissive="#ffd700" 
-                    emissiveIntensity={0.2} 
-                    roughness={0.4} 
-                    metalness={0.2} 
-                />
+            <group 
+                ref={groupRef}
+                onPointerUp={() => setGrabbedIndex(null)}
+                onPointerLeave={() => setGrabbedIndex(null)}
+            >
                 {positions.map((pos, n) => (
-                    <Instance key={n} position={pos} />
+                    <mesh 
+                        key={n} 
+                        position={pos} 
+                        castShadow 
+                        receiveShadow
+                        onPointerDown={(e) => {
+                            if (!isChaosMode) return
+                            e.stopPropagation()
+                            setGrabbedIndex(n)
+                        }}
+                        onPointerOver={() => {
+                            if (isChaosMode) document.body.style.cursor = 'grab'
+                        }}
+                        onPointerOut={() => {
+                            if (isChaosMode) document.body.style.cursor = 'default'
+                        }}
+                    >
+                        <roundedBoxGeometry args={[0.5, 0.5, 0.5, 8, 0.15]} />
+                        <meshStandardMaterial 
+                            color="#fffacd" 
+                            emissive="#ffd700" 
+                            emissiveIntensity={0.3} 
+                            roughness={0.4} 
+                            metalness={0.2} 
+                        />
+                    </mesh>
                 ))}
-            </Instances>
+            </group>
 
-            <lineSegments ref={linesRef} geometry={lineGeometry}>
-                <lineBasicMaterial color="#facc15" transparent opacity={0.3} linewidth={1} />
-            </lineSegments>
+            {!isChaosMode && (
+                <lineSegments ref={linesRef} geometry={lineGeometry}>
+                    <lineBasicMaterial color="#facc15" transparent opacity={0.3} linewidth={1} />
+                </lineSegments>
+            )}
 
-            {!isModalOpen && sectionNodes.map((node, i) => (
+            {!isModalOpen && !isChaosMode && sectionNodes.map((node, i) => (
                 <NodeSprite key={`${activeSection?.id}-${i}`} node={node} onSelectNode={onSelectNode} />
             ))}
         </group>
