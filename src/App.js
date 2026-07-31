@@ -118,7 +118,7 @@ const SECTIONS = [
             { label: "Sketch Artist +", pos: [-1.8, -1.5, 1.2], detail: "Enjoys hand-drawn illustrations, character design, and custom artwork on personal belongings." },
             { label: "Musician +", pos: [1.8, 1.5, -1.2], detail: "Plays both the guitar and flute, featuring custom painted artwork on instrument surfaces." },
             { label: "Rubik's Cubist +", pos: [-0.5, -2.2, -1.0], detail: "Skilled at solving multiple Rubik's Cubes rapidly and configuring custom visual speed patterns." },
-            { label: "Pet Parent +", pos: [0.0, 1.8, 1.8], detail: "Proud owner of a friendly, grey-coated female pet cat named Boa." }
+            { label: "Pet Parent +", pos: [0.0, 1.8, 1.8], detail: "Proud owner of a friendly, grey-coated male pet cat named Boa." }
         ]
     },
     {
@@ -132,7 +132,6 @@ const SECTIONS = [
             { label: "IPL Analysis +", pos: [1.5, -1.8, -1.2], detail: "Detailed data structure and visualization layout utilizing Pandas and Matplotlib." },
             { label: "Hotel Management +", pos: [-2.0, 0.0, 1.5], detail: "Robust console application built using Python to streamline booking and customer records." },
             { label: "Portfolio Next.js +", pos: [0.0, 2.2, -1.2], detail: "Optimized personal portfolio website transitioned to Next.js for high performance." },
-            { label: "Garment Design +", pos: [2.0, 1.8, 0.0], detail: "Avant-garde grey textured handloom garment concept designed for college jury exhibitions." }
         ]
     },
     {
@@ -403,7 +402,7 @@ function HudOverlay({ onClose }) {
                             { label: 'PRIMARY STACK', value: 'Python, SQL, React, Three.js' },
                             { label: 'FITNESS ROUTINE', value: '6-Day Push-Pull-Legs (Calisthenics)' },
                             { label: 'HOBBIES', value: 'Guitar, Flute, Sketching, Rubik\'s Cube' },
-                            { label: 'PET COMPANION', value: 'Boa (Grey Female Cat)' },
+                            { label: 'PET COMPANION', value: 'Boa (Grey Male Cat)' },
                             { label: 'TARGET GOAL', value: 'Professional Game Dev & ML Engineering' }
                         ].map((stat, idx) => (
                             <div key={idx} style={{ border: '1px dashed rgba(74, 222, 128, 0.4)', padding: '15px', borderRadius: '6px' }}>
